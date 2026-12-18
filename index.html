@@ -194,7 +194,70 @@
       --light-bg: #fff1f2; --light-card: #ffffff; --light-elev: #fff6f7; --light-border: #fecdd3; --light-border-soft: #ffe4e6;
     }
 
-    /* Full-app themed surfaces — Dark Mode */
+    html[data-palette="teal"] {
+      --acc-400: #2dd4bf; --acc-500: #14b8a6; --acc-600: #0d9488; --acc-700: #0f766e; --acc-800: #115e59;
+      --acc-soft: rgba(17, 94, 89, 0.44); --acc-soft-light: #f0fdfa;
+      --dark-bg: #031212; --dark-card: #082121; --dark-elev: #0f3333; --dark-border: #144545; --dark-border-strong: #1e5c5c;
+      --light-bg: #f0fdfa; --light-card: #ffffff; --light-elev: #f5fefa; --light-border: #99f6e4; --light-border-soft: #ccfbf1;
+    }
+    html[data-palette="indigo"] {
+      --acc-400: #818cf8; --acc-500: #6366f1; --acc-600: #4f46e5; --acc-700: #4338ca; --acc-800: #3730a3;
+      --acc-soft: rgba(55, 48, 163, 0.42); --acc-soft-light: #eef2ff;
+      --dark-bg: #060718; --dark-card: #0e112e; --dark-elev: #171b45; --dark-border: #22285c; --dark-border-strong: #323a7a;
+      --light-bg: #eef2ff; --light-card: #ffffff; --light-elev: #f5f7ff; --light-border: #c7d2fe; --light-border-soft: #e0e7ff;
+    }
+    html[data-palette="orange"] {
+      --acc-400: #fb923c; --acc-500: #f97316; --acc-600: #ea580c; --acc-700: #c2410c; --acc-800: #9a3412;
+      --acc-soft: rgba(154, 52, 18, 0.42); --acc-soft-light: #fff7ed;
+      --dark-bg: #140903; --dark-card: #241107; --dark-elev: #361a0c; --dark-border: #4a2410; --dark-border-strong: #633117;
+      --light-bg: #fff7ed; --light-card: #ffffff; --light-elev: #fffaf5; --light-border: #fed7aa; --light-border-soft: #ffedd5;
+    }
+    html[data-palette="pink"] {
+      --acc-400: #f472b6; --acc-500: #ec4899; --acc-600: #db2777; --acc-700: #be185d; --acc-800: #9d174d;
+      --acc-soft: rgba(157, 23, 77, 0.42); --acc-soft-light: #fdf2f8;
+      --dark-bg: #14050e; --dark-card: #240a1a; --dark-elev: #361028; --dark-border: #4a1737; --dark-border-strong: #63204a;
+      --light-bg: #fdf2f8; --light-card: #ffffff; --light-elev: #fef6fb; --light-border: #fbcfe8; --light-border-soft: #fce7f3;
+    }
+    html[data-palette="slate"] {
+      --acc-400: #cbd5e1; --acc-500: #94a3b8; --acc-600: #475569; --acc-700: #334155; --acc-800: #1e293b;
+      --acc-soft: rgba(71, 85, 105, 0.45); --acc-soft-light: #f1f5f9;
+      --dark-bg: #0a0a0c; --dark-card: #141417; --dark-elev: #1f1f24; --dark-border: #2a2a31; --dark-border-strong: #3b3b45;
+      --light-bg: #f4f4f5; --light-card: #ffffff; --light-elev: #fafafa; --light-border: #d4d4d8; --light-border-soft: #e4e4e7;
+    }
+
+        /* Soft, low-glare eye-friendly palettes */
+    html[data-palette="sage"] {
+      --acc-400: #93b5a4; --acc-500: #6f9683; --acc-600: #567a69; --acc-700: #456355; --acc-800: #374f44;
+      --acc-soft: rgba(86, 122, 105, 0.35); --acc-soft-light: #e8f0ec;
+      --dark-bg: #141917; --dark-card: #1b221f; --dark-elev: #242d29; --dark-border: #2f3b36; --dark-border-strong: #3d4d46;
+      --light-bg: #eff3f0; --light-card: #f8faf8; --light-elev: #e6ece8; --light-border: #cbd6cf; --light-border-soft: #d9e2dc;
+    }
+    html[data-palette="nord"] {
+      --acc-400: #88c0d0; --acc-500: #72a7bd; --acc-600: #5e81ac; --acc-700: #4c6d94; --acc-800: #3d5a7c;
+      --acc-soft: rgba(94, 129, 172, 0.32); --acc-soft-light: #e8eef4;
+      --dark-bg: #242933; --dark-card: #2e3440; --dark-elev: #3b4252; --dark-border: #434c5e; --dark-border-strong: #4c566a;
+      --light-bg: #eceff4; --light-card: #f5f7fa; --light-elev: #e5e9f0; --light-border: #d0d7e3; --light-border-soft: #dde2ec;
+    }
+    html[data-palette="sepia"] {
+      --acc-400: #c9a678; --acc-500: #b08a5a; --acc-600: #916d43; --acc-700: #785834; --acc-800: #5e4427;
+      --acc-soft: rgba(145, 109, 67, 0.32); --acc-soft-light: #efe5d5;
+      --dark-bg: #1a1612; --dark-card: #231e18; --dark-elev: #2e2720; --dark-border: #3d342b; --dark-border-strong: #4e4236;
+      --light-bg: #f4ecde; --light-card: #faf5eb; --light-elev: #ece1cf; --light-border: #d8c8b0; --light-border-soft: #e5d8c3;
+    }
+    html[data-palette="dusk"] {
+      --acc-400: #b4a7d6; --acc-500: #9384bd; --acc-600: #75669f; --acc-700: #5f5285; --acc-800: #4c416b;
+      --acc-soft: rgba(117, 102, 159, 0.34); --acc-soft-light: #ece9f4;
+      --dark-bg: #181621; --dark-card: #211e2c; --dark-elev: #2b273a; --dark-border: #38334a; --dark-border-strong: #484260;
+      --light-bg: #f1eff6; --light-card: #f8f7fb; --light-elev: #e8e5f0; --light-border: #d2cde0; --light-border-soft: #e0dce9;
+    }
+    html[data-palette="espresso"] {
+      --acc-400: #c4a494; --acc-500: #a68575; --acc-600: #876859; --acc-700: #6e5346; --acc-800: #574136;
+      --acc-soft: rgba(135, 104, 89, 0.34); --acc-soft-light: #ede6e2;
+      --dark-bg: #191412; --dark-card: #241c19; --dark-elev: #302622; --dark-border: #3f322d; --dark-border-strong: #52423b;
+      --light-bg: #f3eeeb; --light-card: #faf7f5; --light-elev: #e9e1dc; --light-border: #d5c7bf; --light-border-soft: #e3d7d1;
+    }
+
+        /* Full-app themed surfaces — Dark Mode */
     html.dark body {
       background-color: var(--dark-bg) !important;
     }
@@ -375,14 +438,31 @@
           <button id="btn-palette" type="button" title="Change Color Palette" aria-label="Change Color Palette" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center transition-colors">
             <span id="palette-dot" class="w-3.5 h-3.5 rounded-full bg-blue-500 ring-1 ring-black/10 dark:ring-white/20"></span>
           </button>
-          <div id="palette-menu" class="hidden absolute right-0 mt-2 z-50 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-2.5 space-y-2 min-w-[168px] fade-in">
-            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">Color Palette</p>
-            <div class="flex items-center justify-between gap-2 px-1">
-              <button type="button" data-palette="blue" title="Blue" aria-label="Blue palette" class="palette-swatch w-6 h-6 rounded-full bg-blue-500 transition-transform hover:scale-110"></button>
-              <button type="button" data-palette="emerald" title="Emerald" aria-label="Emerald palette" class="palette-swatch w-6 h-6 rounded-full bg-emerald-500 transition-transform hover:scale-110"></button>
-              <button type="button" data-palette="violet" title="Violet" aria-label="Violet palette" class="palette-swatch w-6 h-6 rounded-full bg-violet-500 transition-transform hover:scale-110"></button>
-              <button type="button" data-palette="amber" title="Amber" aria-label="Amber palette" class="palette-swatch w-6 h-6 rounded-full bg-amber-500 transition-transform hover:scale-110"></button>
-              <button type="button" data-palette="rose" title="Rose" aria-label="Rose palette" class="palette-swatch w-6 h-6 rounded-full bg-rose-500 transition-transform hover:scale-110"></button>
+          <div id="palette-menu" class="hidden absolute right-0 mt-2 z-50 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-3 space-y-3 min-w-[208px] fade-in">
+            <div class="space-y-2">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-0.5">Eye-Friendly (Soft)</p>
+              <div class="grid grid-cols-5 gap-2.5 justify-items-center">
+                <button type="button" data-palette="sage" title="Sage (Muted Green)" aria-label="Sage palette" class="palette-swatch w-6 h-6 rounded-full transition-transform hover:scale-110" style="background-color:#6f9683"></button>
+                <button type="button" data-palette="nord" title="Nord (Cool Arctic)" aria-label="Nord palette" class="palette-swatch w-6 h-6 rounded-full transition-transform hover:scale-110" style="background-color:#5e81ac"></button>
+                <button type="button" data-palette="sepia" title="Sepia (Warm Paper)" aria-label="Sepia palette" class="palette-swatch w-6 h-6 rounded-full transition-transform hover:scale-110" style="background-color:#b08a5a"></button>
+                <button type="button" data-palette="dusk" title="Dusk (Soft Lavender)" aria-label="Dusk palette" class="palette-swatch w-6 h-6 rounded-full transition-transform hover:scale-110" style="background-color:#9384bd"></button>
+                <button type="button" data-palette="espresso" title="Espresso (Warm Cocoa)" aria-label="Espresso palette" class="palette-swatch w-6 h-6 rounded-full transition-transform hover:scale-110" style="background-color:#a68575"></button>
+              </div>
+            </div>
+            <div class="space-y-2 pt-2 border-t border-slate-200/70 dark:border-slate-700/70">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-0.5">Standard (10)</p>
+              <div class="grid grid-cols-5 gap-2.5 justify-items-center">
+                <button type="button" data-palette="blue" title="Blue" aria-label="Blue palette" class="palette-swatch w-6 h-6 rounded-full bg-blue-500 transition-transform hover:scale-110"></button>
+                <button type="button" data-palette="teal" title="Teal" aria-label="Teal palette" class="palette-swatch w-6 h-6 rounded-full bg-teal-500 transition-transform hover:scale-110"></button>
+                <button type="button" data-palette="emerald" title="Emerald" aria-label="Emerald palette" class="palette-swatch w-6 h-6 rounded-full bg-emerald-500 transition-transform hover:scale-110"></button>
+                <button type="button" data-palette="indigo" title="Indigo" aria-label="Indigo palette" class="palette-swatch w-6 h-6 rounded-full bg-indigo-500 transition-transform hover:scale-110"></button>
+                <button type="button" data-palette="violet" title="Violet" aria-label="Violet palette" class="palette-swatch w-6 h-6 rounded-full bg-violet-500 transition-transform hover:scale-110"></button>
+                <button type="button" data-palette="amber" title="Amber" aria-label="Amber palette" class="palette-swatch w-6 h-6 rounded-full bg-amber-500 transition-transform hover:scale-110"></button>
+                <button type="button" data-palette="orange" title="Orange" aria-label="Orange palette" class="palette-swatch w-6 h-6 rounded-full bg-orange-500 transition-transform hover:scale-110"></button>
+                <button type="button" data-palette="rose" title="Rose" aria-label="Rose palette" class="palette-swatch w-6 h-6 rounded-full bg-rose-500 transition-transform hover:scale-110"></button>
+                <button type="button" data-palette="pink" title="Pink" aria-label="Pink palette" class="palette-swatch w-6 h-6 rounded-full bg-pink-500 transition-transform hover:scale-110"></button>
+                <button type="button" data-palette="slate" title="Slate / Carbon" aria-label="Slate palette" class="palette-swatch w-6 h-6 rounded-full bg-slate-500 transition-transform hover:scale-110"></button>
+              </div>
             </div>
           </div>
         </div>
@@ -937,13 +1017,23 @@
     ];
     const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
 
-    const PALETTES = ['blue', 'emerald', 'violet', 'amber', 'rose'];
-    const PALETTE_DOT_CLS = {
-      blue: 'bg-blue-500',
-      emerald: 'bg-emerald-500',
-      violet: 'bg-violet-500',
-      amber: 'bg-amber-500',
-      rose: 'bg-rose-500',
+    const PALETTES = ['sage', 'nord', 'sepia', 'dusk', 'espresso', 'blue', 'teal', 'emerald', 'indigo', 'violet', 'amber', 'orange', 'rose', 'pink', 'slate'];
+    const PALETTE_DOT_HEX = {
+      sage: '#6f9683',
+      nord: '#5e81ac',
+      sepia: '#b08a5a',
+      dusk: '#9384bd',
+      espresso: '#a68575',
+      blue: '#3b82f6',
+      teal: '#14b8a6',
+      emerald: '#10b981',
+      indigo: '#6366f1',
+      violet: '#8b5cf6',
+      amber: '#f59e0b',
+      orange: '#f97316',
+      rose: '#f43f5e',
+      pink: '#ec4899',
+      slate: '#64748b',
     };
 
     // Persistent State (defaults to dark mode)
@@ -979,7 +1069,7 @@
       root.setAttribute('data-palette', pal);
       document.getElementById('theme-icon').textContent = saved.darkMode ? '☀️' : '🌙';
       const dot = document.getElementById('palette-dot');
-      if (dot) dot.className = `w-3.5 h-3.5 rounded-full ${PALETTE_DOT_CLS[pal]} ring-1 ring-black/10 dark:ring-white/20`;
+      if (dot) { dot.className = 'w-3.5 h-3.5 rounded-full ring-1 ring-black/10 dark:ring-white/20'; dot.style.backgroundColor = PALETTE_DOT_HEX[pal] || '#3b82f6'; }
       document.querySelectorAll('.palette-swatch').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.palette === pal);
       });
@@ -2358,6 +2448,13 @@
     document.getElementById('btn-resume-quiz').addEventListener('click', () => resumeSavedQuiz());
     document.getElementById('btn-discard-quiz').addEventListener('click', () => {
       clearActiveQuiz();
+      stopQuizTimer();
+      quiz.active = false;
+      quiz.submitted = false;
+      quiz.items = [];
+      quiz.timerEndsAt = null;
+      updateQuizNavState();
+      updateTimerHUD();
       showToast('Unfinished quiz discarded.');
     });
     document.getElementById('flash-cat-select').addEventListener('change', (e) => {
