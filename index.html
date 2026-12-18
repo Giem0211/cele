@@ -1275,13 +1275,18 @@
       } catch (_) {}
     }
 
-    function playFeedbackTone(isOk) {
-      if (!saved.soundOn) return;
+    function triggerHaptic(isOk) {
       try {
-        if (navigator.vibrate) {
-          navigator.vibrate(isOk ? 20 : [28, 35, 28]);
+        if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+          navigator.vibrate(isOk ? 25 : [35, 40, 35]);
         }
       } catch (_) {}
+    }
+
+    function playFeedbackTone(isOk) {
+      // Haptics run independently so muting sound still vibrates on supported devices (Android)
+      triggerHaptic(isOk);
+      if (!saved.soundOn) return;
       try {
         if (!_okAudio) {
           _okAudio = new Audio(_OK_WAV);
@@ -2629,13 +2634,6 @@
 
       const card = document.getElementById('flash-card');
       card.classList.remove('flash-pop', 'flash-slide-in-right', 'flash-slide-in-left');
-      void card.offsetWidth;
-      if (_flashPendingAnim) {
-        card.classList.add(_flashPendingAnim);
-        _flashPendingAnim = null;
-      } else {
-        card.classList.add('flash-pop');
-      }
     }
 
     // ==================== STUDY BANK ====================
@@ -2868,86 +2866,127 @@
       () => { if (quiz.active && quiz.index < quiz.items.length - 1) { quiz.index++; saveActiveQuiz(); renderQuizQuestion(); } },
       () => { if (quiz.active && quiz.index > 0) { quiz.index--; saveActiveQuiz(); renderQuizQuestion(); } }
     );
-    // Interactive drag-follow + slide animation for Flashcards
+    // Subtle drag-follow + crisp slide animation (Pointer Events + Web Animations API)
     let _flashJustSwiped = false;
-    let _flashPendingAnim = null;
+    let _flashAnimating = false;
     function goFlashCardWithAnim(dir) {
       const card = document.getElementById('flash-card');
-      if (!card) return;
+      if (!card || _flashAnimating) return;
       const canNext = flashState.index < flashState.items.length - 1;
       const canPrev = flashState.index > 0;
       if ((dir === 'next' && !canNext) || (dir === 'prev' && !canPrev)) {
-        // Gentle bounce back at deck edges
-        card.classList.remove('is-dragging');
-        card.style.transform = '';
-        card.style.opacity = '';
+        card.style.transition = 'transform 0.16s ease-out, opacity 0.14s ease';
+        card.style.transform = 'translateX(0px)';
+        card.style.opacity = '1';
+        if (typeof card.animate === 'function') {
+          const nudge = dir === 'next' ? -10 : 10;
+          card.animate([
+            { transform: 'translateX(0px)' },
+            { transform: `translateX(${nudge}px)` },
+            { transform: 'translateX(0px)' }
+          ], { duration: 160, easing: 'ease-out' });
+        }
         return;
       }
-      const exitX = dir === 'next' ? '-115%' : '115%';
-      const exitRot = dir === 'next' ? '-8deg' : '8deg';
-      card.classList.remove('is-dragging', 'flash-pop', 'flash-slide-in-right', 'flash-slide-in-left');
-      card.style.transform = `translateX(${exitX}) rotate(${exitRot})`;
-      card.style.opacity = '0';
-      setTimeout(() => {
+
+      _flashAnimating = true;
+      let swapped = false;
+      const exitX = dir === 'next' ? -36 : 36;
+      const enterX = dir === 'next' ? 28 : -28;
+
+      const finishSwap = () => {
+        if (swapped) return;
+        swapped = true;
         if (dir === 'next') flashState.index++;
         else flashState.index--;
         flashState.flipped = false;
-        card.classList.add('is-dragging');
+        card.style.transition = 'none';
         card.style.transform = '';
-        card.style.opacity = '';
-        void card.offsetWidth;
-        card.classList.remove('is-dragging');
-        _flashPendingAnim = dir === 'next' ? 'flash-slide-in-right' : 'flash-slide-in-left';
+        card.style.opacity = '1';
         renderFlashCard();
-      }, 170);
+        if (typeof card.animate === 'function') {
+          const anim = card.animate([
+            { transform: `translateX(${enterX}px)`, opacity: 0.4 },
+            { transform: 'translateX(0px)', opacity: 1 }
+          ], { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' });
+          anim.onfinish = () => { _flashAnimating = false; };
+          setTimeout(() => { _flashAnimating = false; }, 220);
+        } else {
+          _flashAnimating = false;
+        }
+      };
+
+      if (typeof card.animate === 'function') {
+        const outAnim = card.animate([
+          { transform: card.style.transform || 'translateX(0px)', opacity: Number(card.style.opacity || 1) },
+          { transform: `translateX(${exitX}px)`, opacity: 0.2 }
+        ], { duration: 115, easing: 'ease-in', fill: 'forwards' });
+        outAnim.onfinish = () => {
+          outAnim.cancel();
+          finishSwap();
+        };
+        setTimeout(() => {
+          if (!swapped) {
+            try { outAnim.cancel(); } catch (_) {}
+            finishSwap();
+          }
+        }, 170);
+      } else {
+        finishSwap();
+      }
     }
 
     (function initFlashDrag() {
       const card = document.getElementById('flash-card');
       if (!card) return;
-      let startX = 0, startY = 0, dx = 0, dy = 0, dragging = false, horizLocked = false;
-      card.addEventListener('touchstart', (e) => {
-        if (!e.touches || e.touches.length !== 1) return;
-        startX = e.touches[0].clientX;
-        startY = e.touches[0].clientY;
+      let active = false, startX = 0, startY = 0, dx = 0, dy = 0, horizLocked = false;
+
+      const onStart = (cx, cy) => {
+        if (_flashAnimating) return;
+        active = true;
+        startX = cx; startY = cy;
         dx = 0; dy = 0;
-        dragging = true;
         horizLocked = false;
-      }, { passive: true });
-      card.addEventListener('touchmove', (e) => {
-        if (!dragging || !e.touches || e.touches.length !== 1) return;
-        dx = e.touches[0].clientX - startX;
-        dy = e.touches[0].clientY - startY;
+      };
+      const onMove = (cx, cy) => {
+        if (!active) return;
+        dx = cx - startX;
+        dy = cy - startY;
         if (!horizLocked && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) {
           horizLocked = true;
           card.classList.add('is-dragging');
+          card.style.transition = 'none';
         }
         if (horizLocked) {
-          const rot = Math.max(-10, Math.min(10, dx * 0.04));
-          const op = Math.max(0.45, 1 - Math.abs(dx) / 360);
-          card.style.transform = `translateX(${dx}px) rotate(${rot}deg)`;
+          const offset = Math.max(-52, Math.min(52, dx * 0.45));
+          const op = Math.max(0.7, 1 - Math.abs(dx) / 420);
+          card.style.transform = `translateX(${offset}px)`;
           card.style.opacity = String(op);
         }
-      }, { passive: true });
-      card.addEventListener('touchend', () => {
-        if (!dragging) return;
-        dragging = false;
-        if (horizLocked && Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+      };
+      const onEnd = () => {
+        if (!active) return;
+        active = false;
+        if (horizLocked && Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.2) {
           _flashJustSwiped = true;
           setTimeout(() => { _flashJustSwiped = false; }, 280);
+          card.classList.remove('is-dragging');
           goFlashCardWithAnim(dx < 0 ? 'next' : 'prev');
         } else {
           card.classList.remove('is-dragging');
-          card.style.transform = '';
-          card.style.opacity = '';
+          card.style.transition = 'transform 0.16s ease-out, opacity 0.14s ease';
+          card.style.transform = 'translateX(0px)';
+          card.style.opacity = '1';
         }
-      }, { passive: true });
-      card.addEventListener('touchcancel', () => {
-        dragging = false;
-        card.classList.remove('is-dragging');
-        card.style.transform = '';
-        card.style.opacity = '';
-      }, { passive: true });
+      };
+
+      card.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        onStart(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('pointerup', onEnd, { passive: true });
+      window.addEventListener('pointercancel', onEnd, { passive: true });
     })();
 
     // Leaderboard Opt-In toggle & modal
