@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark" data-palette="blue">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="CE Reviewer" />
+  <meta name="apple-mobile-web-app-title" content="CE TERMS Reviewer" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='32' y='40' font-family='Inter,Arial,sans-serif' font-size='28' font-weight='800' fill='white' text-anchor='middle'%3ECE%3C/text%3E%3C/svg%3E" />
-  <title>CE Reviewer (504 Items • HPGE, PSAD & MSTC)</title>
+  <title>CE TERMS Reviewer (504 Items • HPGE, PSAD & MSTC)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -134,6 +134,25 @@
       background-color: #1e293b;
       border-color: #475569;
     }
+    .topic-accordion-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.24s ease, opacity 0.2s ease;
+      opacity: 0;
+    }
+    .topic-accordion.open .topic-accordion-body {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .topic-accordion-inner {
+      overflow: hidden;
+    }
+    .topic-chevron {
+      transition: transform 0.22s ease;
+    }
+    .topic-accordion.open .topic-chevron {
+      transform: rotate(180deg);
+    }
     .flash-card-inner {
       transition: transform 0.28s ease;
     }
@@ -144,7 +163,191 @@
       from { opacity: 0.6; transform: scale(0.985); }
       to { opacity: 1; transform: scale(1); }
     }
-  </style>
+    :root, html[data-palette="blue"] {
+      --acc-400: #60a5fa; --acc-500: #3b82f6; --acc-600: #2563eb; --acc-700: #1d4ed8; --acc-800: #1e40af;
+      --acc-soft: rgba(30, 58, 138, 0.38); --acc-soft-light: #eff6ff;
+      --dark-bg: #020617; --dark-card: #0f172a; --dark-elev: #1e293b; --dark-border: #1e293b; --dark-border-strong: #334155;
+      --light-bg: #f1f5f9; --light-card: #ffffff; --light-elev: #f8fafc; --light-border: #cbd5e1; --light-border-soft: #e2e8f0;
+    }
+    html[data-palette="emerald"] {
+      --acc-400: #34d399; --acc-500: #10b981; --acc-600: #059669; --acc-700: #047857; --acc-800: #065f46;
+      --acc-soft: rgba(6, 95, 70, 0.42); --acc-soft-light: #ecfdf5;
+      --dark-bg: #02120d; --dark-card: #072119; --dark-elev: #0e3327; --dark-border: #134435; --dark-border-strong: #1f5c48;
+      --light-bg: #ecfdf5; --light-card: #ffffff; --light-elev: #f0fdf8; --light-border: #a7f3d0; --light-border-soft: #d1fae5;
+    }
+    html[data-palette="violet"] {
+      --acc-400: #a78bfa; --acc-500: #8b5cf6; --acc-600: #7c3aed; --acc-700: #6d28d9; --acc-800: #5b21b6;
+      --acc-soft: rgba(91, 33, 182, 0.42); --acc-soft-light: #f5f3ff;
+      --dark-bg: #0b0618; --dark-card: #160d2e; --dark-elev: #231646; --dark-border: #2f1f5c; --dark-border-strong: #432d80;
+      --light-bg: #f5f3ff; --light-card: #ffffff; --light-elev: #faf8ff; --light-border: #ddd6fe; --light-border-soft: #ede9fe;
+    }
+    html[data-palette="amber"] {
+      --acc-400: #fbbf24; --acc-500: #f59e0b; --acc-600: #d97706; --acc-700: #b45309; --acc-800: #92400e;
+      --acc-soft: rgba(146, 64, 14, 0.42); --acc-soft-light: #fffbeb;
+      --dark-bg: #120c04; --dark-card: #211608; --dark-elev: #31210d; --dark-border: #442e12; --dark-border-strong: #5c3f1a;
+      --light-bg: #fffbeb; --light-card: #ffffff; --light-elev: #fffdf2; --light-border: #fde68a; --light-border-soft: #fef3c7;
+    }
+    html[data-palette="rose"] {
+      --acc-400: #fb7185; --acc-500: #f43f5e; --acc-600: #e11d48; --acc-700: #be123c; --acc-800: #9f1239;
+      --acc-soft: rgba(159, 18, 57, 0.42); --acc-soft-light: #fff1f2;
+      --dark-bg: #14050a; --dark-card: #240a14; --dark-elev: #36101f; --dark-border: #4a172b; --dark-border-strong: #63203a;
+      --light-bg: #fff1f2; --light-card: #ffffff; --light-elev: #fff6f7; --light-border: #fecdd3; --light-border-soft: #ffe4e6;
+    }
+
+    /* Full-app themed surfaces — Dark Mode */
+    html.dark body {
+      background-color: var(--dark-bg) !important;
+    }
+    html.dark header,
+    html.dark footer,
+    html.dark #palette-menu,
+    html.dark #reset-modal > div,
+    html.dark main .bg-white.dark\:bg-slate-900,
+    html.dark main [class*="dark:bg-slate-900"] {
+      background-color: var(--dark-card) !important;
+      border-color: var(--dark-border) !important;
+    }
+    html.dark nav,
+    html.dark #btn-theme,
+    html.dark #btn-palette,
+    html.dark main input:not([type="checkbox"]),
+    html.dark main select,
+    html.dark .topic-accordion,
+    html.dark main [class*="dark:bg-slate-800"] {
+      background-color: var(--dark-elev) !important;
+      border-color: var(--dark-border-strong) !important;
+    }
+    html.dark main [class*="dark:border-slate-800"],
+    html.dark main [class*="dark:border-slate-700"] {
+      border-color: var(--dark-border) !important;
+    }
+    html.dark header {
+      border-bottom-color: var(--dark-border) !important;
+    }
+    html.dark footer {
+      border-top-color: var(--dark-border) !important;
+    }
+
+    /* Full-app themed surfaces — Light Mode */
+    html:not(.dark) body {
+      background-color: var(--light-bg) !important;
+    }
+    html:not(.dark) header,
+    html:not(.dark) footer,
+    html:not(.dark) #palette-menu,
+    html:not(.dark) #reset-modal > div,
+    html:not(.dark) main .bg-white {
+      background-color: var(--light-card) !important;
+      border-color: var(--light-border) !important;
+    }
+    html:not(.dark) nav,
+    html:not(.dark) .topic-accordion,
+    html:not(.dark) main .bg-slate-50,
+    html:not(.dark) main .bg-slate-50\/70,
+    html:not(.dark) main .bg-slate-100 {
+      background-color: var(--light-elev) !important;
+      border-color: var(--light-border-soft) !important;
+    }
+    html:not(.dark) header {
+      border-bottom-color: var(--light-border) !important;
+    }
+    html:not(.dark) footer {
+      border-top-color: var(--light-border) !important;
+    }
+
+    /* Accent controls (both modes) */
+    html.dark .tab-btn.active,
+    html.dark #btn-start,
+    html.dark #btn-flash-flip,
+    html.dark #btn-bank-toggle-ans,
+    html.dark #hud-bar,
+    html.dark .header-badge,
+    html.dark #btn-cloud-push,
+    html.dark #btn-retake-same {
+      background-color: var(--acc-600) !important;
+      border-color: var(--acc-500) !important;
+    }
+    html:not(.dark) .tab-btn.active,
+    html:not(.dark) #btn-start,
+    html:not(.dark) #btn-flash-flip,
+    html:not(.dark) #btn-bank-toggle-ans,
+    html:not(.dark) #hud-bar,
+    html:not(.dark) .header-badge,
+    html:not(.dark) #btn-cloud-push,
+    html:not(.dark) #btn-retake-same {
+      background-color: var(--acc-700) !important;
+      border-color: var(--acc-700) !important;
+    }
+    html:not(.dark) #btn-start:hover,
+    html:not(.dark) #btn-flash-flip:hover,
+    html.dark #btn-start:hover,
+    html.dark #btn-flash-flip:hover,
+    html:not(.dark) #btn-cloud-push:hover,
+    html.dark #btn-cloud-push:hover {
+      background-color: var(--acc-800) !important;
+    }
+    html.dark .cat-card.selected,
+    html.dark .opt-selected {
+      border-color: var(--acc-500) !important;
+      background-color: var(--acc-soft) !important;
+      box-shadow: 0 0 0 1px var(--acc-500) !important;
+    }
+    html:not(.dark) .cat-card.selected,
+    html:not(.dark) .opt-selected {
+      border-color: var(--acc-700) !important;
+      background-color: var(--acc-soft-light) !important;
+      box-shadow: 0 0 0 1px var(--acc-700) !important;
+    }
+    html.dark .subj-btn.bg-slate-900,
+    html.dark .subj-btn.dark\:bg-blue-600,
+    html.dark .count-btn.dark\:bg-blue-600,
+    html.dark .pts-btn.dark\:bg-blue-600,
+    html.dark .timer-btn.dark\:bg-blue-600,
+    html.dark .rfilter-btn.dark\:bg-blue-600,
+    html.dark #flash-subject-pills button.dark\:bg-blue-600,
+    html.dark #bank-subject-pills button.dark\:bg-blue-600,
+    html.dark #bank-cat-pills button.dark\:bg-blue-600,
+    html:not(.dark) .subj-btn.bg-slate-900,
+    html:not(.dark) .count-btn.bg-slate-900,
+    html:not(.dark) .pts-btn.bg-slate-900,
+    html:not(.dark) .timer-btn.bg-slate-900,
+    html:not(.dark) .rfilter-btn.bg-slate-900,
+    html:not(.dark) #flash-subject-pills button.bg-slate-900,
+    html:not(.dark) #bank-subject-pills button.bg-slate-900,
+    html:not(.dark) #bank-cat-pills button.bg-slate-900 {
+      background-color: var(--acc-600) !important;
+      border-color: var(--acc-500) !important;
+      color: #ffffff !important;
+    }
+    html.dark .mode-btn.dark\:border-blue-500,
+    html:not(.dark) .mode-btn.border-blue-700 {
+      border-color: var(--acc-500) !important;
+      background-color: var(--acc-soft) !important;
+    }
+    html:not(.dark) .mode-btn.border-blue-700 {
+      background-color: var(--acc-soft-light) !important;
+    }
+    html.dark #stat-best,
+    html.dark #btn-toggle-analytics,
+    html.dark .drill-subj-btn,
+    html.dark #btn-toggle-cloud {
+      color: var(--acc-400) !important;
+    }
+    html:not(.dark) #stat-best,
+    html:not(.dark) #btn-toggle-analytics,
+    html:not(.dark) .drill-subj-btn,
+    html:not(.dark) #btn-toggle-cloud {
+      color: var(--acc-700) !important;
+    }
+    .palette-swatch.active {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px var(--acc-500);
+    }
+    html:not(.dark) .palette-swatch.active {
+      outline: 2px solid #0f172a;
+    }
+    </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
@@ -152,11 +355,11 @@
   <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 transition-colors">
     <div class="header-inner max-w-5xl mx-auto safe-px py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-lg bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+        <div class="header-badge w-9 h-9 rounded-lg bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center font-extrabold text-sm shrink-0">
           CE
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate leading-tight">CE Reviewer</h1>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100 truncate leading-tight">CE TERMS Reviewer</h1>
           <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">504 Items • HPGE (225) · PSAD (70) · MSTC (209) • 18 Keys Corrected</p>
         </div>
       </div>
@@ -168,14 +371,43 @@
           <button id="nav-flash" class="tab-btn px-2 sm:px-2.5 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors" type="button">Flashcards</button>
           <button id="nav-bank" class="tab-btn px-2 sm:px-2.5 py-1.5 rounded-md text-[11px] sm:text-xs font-semibold text-slate-600 dark:text-slate-300 transition-colors" type="button">Study Bank</button>
         </nav>
+        <div class="relative shrink-0">
+          <button id="btn-palette" type="button" title="Change Color Palette" aria-label="Change Color Palette" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center transition-colors">
+            <span id="palette-dot" class="w-3.5 h-3.5 rounded-full bg-blue-500 ring-1 ring-black/10 dark:ring-white/20"></span>
+          </button>
+          <div id="palette-menu" class="hidden absolute right-0 mt-2 z-50 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl p-2.5 space-y-2 min-w-[168px] fade-in">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 px-1">Color Palette</p>
+            <div class="flex items-center justify-between gap-2 px-1">
+              <button type="button" data-palette="blue" title="Blue" aria-label="Blue palette" class="palette-swatch w-6 h-6 rounded-full bg-blue-500 transition-transform hover:scale-110"></button>
+              <button type="button" data-palette="emerald" title="Emerald" aria-label="Emerald palette" class="palette-swatch w-6 h-6 rounded-full bg-emerald-500 transition-transform hover:scale-110"></button>
+              <button type="button" data-palette="violet" title="Violet" aria-label="Violet palette" class="palette-swatch w-6 h-6 rounded-full bg-violet-500 transition-transform hover:scale-110"></button>
+              <button type="button" data-palette="amber" title="Amber" aria-label="Amber palette" class="palette-swatch w-6 h-6 rounded-full bg-amber-500 transition-transform hover:scale-110"></button>
+              <button type="button" data-palette="rose" title="Rose" aria-label="Rose palette" class="palette-swatch w-6 h-6 rounded-full bg-rose-500 transition-transform hover:scale-110"></button>
+            </div>
+          </div>
+        </div>
         <button id="btn-theme" type="button" title="Toggle Dark Mode" aria-label="Toggle Dark Mode" class="w-8 h-8 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-amber-300 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center justify-center text-sm transition-colors">
-          <span id="theme-icon">🌙</span>
+          <span id="theme-icon">☀️</span>
         </button>
       </div>
     </div>
   </header>
 
   <main class="flex-1 max-w-5xl w-full mx-auto safe-px py-4 sm:py-6">
+
+    <!-- Reset Confirmation Modal -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-[1px]" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+      <div class="w-full max-w-sm rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-2xl p-5 space-y-4 fade-in">
+        <div class="space-y-1.5">
+          <h3 id="reset-modal-title" class="text-base font-extrabold text-slate-900 dark:text-slate-100">Reset Saved Progress?</h3>
+          <p id="reset-modal-desc" class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">This will clear your saved missed terms, flagged items, best score, and accuracy stats.</p>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btn-reset-cancel" type="button" class="px-3.5 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition-colors">Cancel</button>
+          <button id="btn-reset-confirm" type="button" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition-colors">Yes, Reset All</button>
+        </div>
+      </div>
+    </div>
 
     <!-- Toast Banner -->
     <div id="toast" class="hidden fixed bottom-4 right-4 z-50 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-medium px-4 py-2.5 rounded-lg shadow-lg"></div>
@@ -238,7 +470,7 @@
             <button id="btn-export-progress" class="text-xs font-semibold px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" type="button">Export JSON</button>
             <button id="btn-import-progress" class="text-xs font-semibold px-2.5 py-1 rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors" type="button">Import JSON</button>
             <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
-            <button id="btn-reset-saved" class="text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors pl-1" type="button">Reset Saved Progress</button>
+            <button id="btn-reset-saved" class="text-xs font-bold px-2.5 py-1 rounded-md border border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors" type="button">Reset Saved Progress</button>
           </div>
         </div>
         <div id="cloud-sync-panel" class="hidden rounded-xl border border-blue-200 dark:border-blue-800/80 bg-blue-50/50 dark:bg-blue-950/30 p-3.5 sm:p-4 space-y-3 fade-in">
@@ -272,7 +504,7 @@
           </details>
         </div>
         <div id="subject-pills" class="flex flex-wrap gap-1.5 pt-0.5"></div>
-        <div id="category-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+        <div id="category-grid" class="space-y-4"></div>
       </div>
 
       <!-- Quiz Options -->
@@ -705,8 +937,17 @@
     ];
     const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.key, c]));
 
-    // Persistent State
-    let saved = { missedIds: [], flaggedIds: [], bestPct: null, darkMode: false, stats: {} };
+    const PALETTES = ['blue', 'emerald', 'violet', 'amber', 'rose'];
+    const PALETTE_DOT_CLS = {
+      blue: 'bg-blue-500',
+      emerald: 'bg-emerald-500',
+      violet: 'bg-violet-500',
+      amber: 'bg-amber-500',
+      rose: 'bg-rose-500',
+    };
+
+    // Persistent State (defaults to dark mode)
+    let saved = { missedIds: [], flaggedIds: [], bestPct: null, darkMode: true, palette: 'blue', stats: {} };
     try {
       const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('ce_hpge_quiz_state_v1');
       if (raw) {
@@ -715,7 +956,8 @@
           saved.missedIds = Array.isArray(parsed.missedIds) ? parsed.missedIds : [];
           saved.flaggedIds = Array.isArray(parsed.flaggedIds) ? parsed.flaggedIds : [];
           saved.bestPct = typeof parsed.bestPct === 'number' ? parsed.bestPct : null;
-          saved.darkMode = Boolean(parsed.darkMode);
+          saved.darkMode = typeof parsed.darkMode === 'boolean' ? parsed.darkMode : true;
+          saved.palette = PALETTES.includes(parsed.palette) ? parsed.palette : 'blue';
           saved.stats = (parsed.stats && typeof parsed.stats === 'object' && !Array.isArray(parsed.stats)) ? parsed.stats : {};
         }
       }
@@ -733,7 +975,14 @@
     function applyTheme() {
       const root = document.documentElement;
       root.classList.toggle('dark', saved.darkMode);
+      const pal = PALETTES.includes(saved.palette) ? saved.palette : 'blue';
+      root.setAttribute('data-palette', pal);
       document.getElementById('theme-icon').textContent = saved.darkMode ? '☀️' : '🌙';
+      const dot = document.getElementById('palette-dot');
+      if (dot) dot.className = `w-3.5 h-3.5 rounded-full ${PALETTE_DOT_CLS[pal]} ring-1 ring-black/10 dark:ring-white/20`;
+      document.querySelectorAll('.palette-swatch').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.palette === pal);
+      });
     }
 
     function persist() {
@@ -788,6 +1037,7 @@
       sort: 'default',
     };
 
+    let openTopicGroups = new Set();
     let reviewFilter = 'ALL';
     let toastTimer = null;
 
@@ -815,6 +1065,20 @@
         return `${LETTERS[idx]}. ${q.options[idx]}`;
       }
       return pa;
+    }
+
+    const MONTH_NUM = {
+      jan: 1, january: 1, feb: 2, february: 2, mar: 3, march: 3,
+      apr: 4, april: 4, may: 5, jun: 6, june: 6, jul: 7, july: 7,
+      aug: 8, august: 8, sep: 9, september: 9, oct: 10, october: 10,
+      nov: 11, november: 11, dec: 12, december: 12,
+    };
+    function parseExamSortKey(examStr) {
+      const m = String(examStr || '').match(/([A-Za-z]+)\s+(\d{4})/);
+      if (!m) return 0;
+      const mo = MONTH_NUM[m[1].toLowerCase()] || 0;
+      const yr = Number(m[2]) || 0;
+      return yr * 100 + mo;
     }
 
     function shuffle(arr) {
@@ -876,30 +1140,76 @@
         });
       }
 
-      const visibleCats = config.subject === 'ALL'
-        ? CATEGORIES
-        : CATEGORIES.filter(c => c.key === 'ALL' || c.subject === config.subject);
-
       const grid = document.getElementById('category-grid');
-      grid.innerHTML = visibleCats.map(c => {
+      const cardHtml = (c) => {
         const cnt = countByCategory(c.key);
         const selected = config.category === c.key ? 'selected' : '';
-        const subjTag = (c.subject !== 'ALL' && config.subject === 'ALL')
-          ? `<span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">${c.subject}</span>`
-          : '';
         return `
-          <button type="button" data-cat="${c.key}" class="cat-card ${selected} text-left rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-3.5 hover:border-blue-400 dark:hover:border-blue-500 transition-all">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-xs font-bold text-slate-900 dark:text-slate-100 truncate">${escapeHtml(c.label)}</span>
-                ${subjTag}
-              </div>
+          <button type="button" data-cat="${c.key}" class="cat-card ${selected} w-full text-left rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 p-3.5 sm:p-4 hover:border-blue-400 dark:hover:border-blue-500 transition-all">
+            <div class="flex items-start justify-between gap-2.5">
+              <span class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-slate-100 leading-snug">${escapeHtml(c.label)}</span>
               <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 shrink-0">${cnt}</span>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">${escapeHtml(c.desc)}</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">${escapeHtml(c.desc)}</p>
           </button>
         `;
-      }).join('');
+      };
+
+      const allCat = CATEGORIES.find(c => c.key === 'ALL');
+      if (config.subject === 'ALL') {
+        const groups = [
+          { subj: 'HPGE', title: 'Hydraulics & Geotechnical' },
+          { subj: 'PSAD', title: 'Structural Analysis & Design' },
+          { subj: 'MSTC', title: 'Math, Surveying, Transpo & Construction' },
+        ];
+        grid.innerHTML = cardHtml(allCat) + '<div class="space-y-2.5">' + groups.map(g => {
+          const cats = CATEGORIES.filter(c => c.subject === g.subj);
+          const subjCount = countBySubject(g.subj);
+          const hasSelected = cats.some(c => c.key === config.category);
+          const isOpen = openTopicGroups.has(g.subj) || hasSelected;
+          const selCat = cats.find(c => c.key === config.category);
+          const selectedHint = selCat ? `<span class="text-[11px] font-semibold text-blue-700 dark:text-blue-400 truncate">${escapeHtml(selCat.label)}</span>` : `<span class="text-[11px] text-slate-500 dark:text-slate-400">${cats.length} topics</span>`;
+          return `
+            <div class="topic-accordion ${isOpen ? 'open' : ''} rounded-xl border ${hasSelected ? 'border-blue-400 dark:border-blue-600' : 'border-slate-200 dark:border-slate-700'} bg-slate-50/70 dark:bg-slate-800/35 overflow-hidden transition-colors" data-group="${g.subj}">
+              <button type="button" data-toggle-group="${g.subj}" aria-expanded="${isOpen}" class="topic-group-toggle w-full px-4 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-100/80 dark:hover:bg-slate-800/70 transition-colors">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider px-1.5 py-0.5 rounded border shrink-0 ${SUBJECT_BADGE[g.subj] || ''}">${g.subj}</span>
+                  <span class="text-xs sm:text-[13px] font-bold text-slate-900 dark:text-slate-100">${escapeHtml(g.title)}</span>
+                  <span class="text-slate-300 dark:text-slate-600 hidden sm:inline">•</span>
+                  ${selectedHint}
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600">${subjCount}</span>
+                  <svg class="topic-chevron w-4 h-4 text-slate-500 dark:text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                  </svg>
+                </div>
+              </button>
+              <div class="topic-accordion-body">
+                <div class="topic-accordion-inner">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 p-3 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
+                    ${cats.map(cardHtml).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('') + '</div>';
+
+        grid.querySelectorAll('.topic-group-toggle').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const grp = btn.dataset.toggleGroup;
+            const wrap = btn.closest('.topic-accordion');
+            const nowOpen = wrap.classList.toggle('open');
+            btn.setAttribute('aria-expanded', String(nowOpen));
+            if (nowOpen) openTopicGroups.add(grp);
+            else openTopicGroups.delete(grp);
+          });
+        });
+      } else {
+        const visibleCats = CATEGORIES.filter(c => c.key === 'ALL' || c.subject === config.subject);
+        grid.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${visibleCats.map(cardHtml).join('')}</div>`;
+      }
       grid.querySelectorAll('.cat-card').forEach(btn => {
         btn.addEventListener('click', () => {
           config.category = btn.dataset.cat;
@@ -927,14 +1237,8 @@
       allOpt.textContent = `All Sessions (1994–2026) (${pool.length})`;
       sel.appendChild(allOpt);
 
-      const priority = ['CE March 2026', 'CE Nov 2025', 'CE April 2025', 'CE Nov 2024'];
-      const seen = [];
-      priority.forEach(e => {
-        if (pool.some(q => q.exam === e)) seen.push(e);
-      });
-      pool.forEach(q => {
-        if (!seen.includes(q.exam)) seen.push(q.exam);
-      });
+      const seen = Array.from(new Set(pool.map(q => q.exam)))
+        .sort((a, b) => parseExamSortKey(b) - parseExamSortKey(a) || a.localeCompare(b));
       seen.forEach(exam => {
         const cnt = pool.filter(q => q.exam === exam).length;
         const opt = document.createElement('option');
@@ -1266,6 +1570,7 @@
         timerEndsAt: typeof snap.timerEndsAt === 'number' ? snap.timerEndsAt : null,
       };
       document.getElementById('nav-grid-panel').classList.add('hidden');
+      updateQuizNavState();
       renderQuizQuestion();
       startQuizTimer();
       switchView('quiz');
@@ -1308,6 +1613,7 @@
       document.getElementById('nav-grid-panel').classList.add('hidden');
       saveActiveQuiz();
       startQuizTimer();
+      updateQuizNavState();
       renderQuizQuestion();
       switchView('quiz');
     }
@@ -1904,9 +2210,12 @@
 
       const container = document.getElementById('bank-cat-pills');
       const visibleCats = bankState.subject === 'ALL'
-        ? CATEGORIES
+        ? [CATEGORIES.find(c => c.key === 'ALL')]
         : CATEGORIES.filter(c => c.key === 'ALL' || c.subject === bankState.subject);
       const pills = [...visibleCats, { key: 'CORRECTED', label: 'Corrected Keys (18)' }];
+      const hint = bankState.subject === 'ALL'
+        ? '<span class="text-[11px] text-slate-400 dark:text-slate-500 self-center pl-1">Pick a subject above to filter by topic</span>'
+        : '';
       container.innerHTML = pills.map(c => {
         const active = bankState.category === c.key;
         const cls = active
@@ -1914,7 +2223,7 @@
           : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700';
         const lbl = c.key === 'ALL' ? 'All' : (c.key === 'CORRECTED' ? c.label : c.key);
         return `<button type="button" data-bcat="${c.key}" class="px-2.5 py-1 rounded-md border text-xs font-semibold ${cls}">${escapeHtml(lbl)}</button>`;
-      }).join('');
+      }).join('') + hint;
       container.querySelectorAll('button').forEach(btn => {
         btn.addEventListener('click', () => {
           bankState.category = btn.dataset.bcat;
@@ -1927,7 +2236,7 @@
     function renderBankList() {
       const term = bankState.search.trim().toLowerCase();
       const flaggedSet = new Set(saved.flaggedIds);
-      const examOrder = ['CE March 2026', 'CE Nov 2025', 'CE April 2025', 'CE Nov 2024', 'CE April 2024', 'CE Nov 2023', 'CE April 2023', 'CE Nov 2022', 'CE May 2022', 'CE Nov 2021', 'CE Nov 2019', 'CE Nov 2018', 'CE May 2018', 'CE May 2017', 'CE Nov 2016', 'CE May 2016', 'CE Nov 2015', 'CE May 2015', 'CE May 2014', 'CE May 2012', 'CE May 2003', 'CE Nov 2001', 'CE May 2001', 'CE Nov 2000', 'CE May 2000', 'CE Nov 1999', 'CE May 1999', 'CE Nov 1998', 'CE May 1998', 'CE Nov 1997', 'CE May 1997', 'CE Nov 1996', 'CE May 1996', 'CE Nov 1995', 'CE May 1994'];
+
       const filtered = RAW_QUESTIONS.filter(q => {
         if (bankState.subject !== 'ALL' && q.subject !== bankState.subject) return false;
         if (bankState.uniqueOnly && !q.dupPrimary) return false;
@@ -1947,11 +2256,7 @@
       if (bankState.sort === 'freq') {
         filtered.sort((a, b) => (b.dupCount - a.dupCount) || (a.id - b.id));
       } else if (bankState.sort === 'newest') {
-        filtered.sort((a, b) => {
-          const ia = examOrder.indexOf(a.exam);
-          const ib = examOrder.indexOf(b.exam);
-          return ((ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib)) || (a.id - b.id);
-        });
+        filtered.sort((a, b) => (parseExamSortKey(b.exam) - parseExamSortKey(a.exam)) || (a.id - b.id));
       }
 
       document.getElementById('bank-count').textContent = `${filtered.length} item${filtered.length === 1 ? '' : 's'}`;
@@ -2010,6 +2315,28 @@
       saved.darkMode = !saved.darkMode;
       applyTheme();
       persist();
+    });
+
+    const paletteMenu = document.getElementById('palette-menu');
+    const paletteBtn = document.getElementById('btn-palette');
+    paletteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      paletteMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.palette-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        saved.palette = btn.dataset.palette;
+        applyTheme();
+        persist();
+        paletteMenu.classList.add('hidden');
+        const name = saved.palette.charAt(0).toUpperCase() + saved.palette.slice(1);
+        showToast(`Palette switched to ${name}.`);
+      });
+    });
+    document.addEventListener('click', (e) => {
+      if (!paletteMenu.classList.contains('hidden') && !paletteMenu.contains(e.target) && e.target !== paletteBtn) {
+        paletteMenu.classList.add('hidden');
+      }
     });
 
     document.getElementById('nav-setup').addEventListener('click', () => {
@@ -2074,9 +2401,30 @@
       toggleFlag(flashState.items[flashState.index].id);
       renderFlashCard();
     });
+    function updateQuizNavState() {
+      const btn = document.getElementById('nav-quiz');
+      if (!btn) return;
+      if (quiz.active) {
+        btn.classList.remove('opacity-50');
+        btn.removeAttribute('aria-disabled');
+        btn.title = quiz.submitted ? 'View quiz results' : 'Return to active quiz';
+      } else {
+        btn.classList.add('opacity-50');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.title = 'Start a quiz from Setup first';
+      }
+    }
+
     document.getElementById('nav-quiz').addEventListener('click', () => {
       if (!quiz.active) {
-        startQuiz();
+        switchView('setup');
+        const startBtn = document.getElementById('btn-start');
+        if (startBtn) {
+          startBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          startBtn.classList.add('ring-4', 'ring-blue-400/60');
+          setTimeout(() => startBtn.classList.remove('ring-4', 'ring-blue-400/60'), 1100);
+        }
+        showToast('Pick your options and click Start Quiz first.');
       } else if (quiz.submitted) {
         switchView('results');
       } else {
@@ -2162,6 +2510,7 @@
         flaggedIds: saved.flaggedIds,
         bestPct: saved.bestPct,
         darkMode: saved.darkMode,
+        palette: saved.palette,
         stats: saved.stats || {},
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -2220,8 +2569,11 @@
           }
           if (typeof parsed.darkMode === 'boolean') {
             saved.darkMode = parsed.darkMode;
-            applyTheme();
           }
+          if (PALETTES.includes(parsed.palette)) {
+            saved.palette = parsed.palette;
+          }
+          applyTheme();
           persist();
           updateMatchLabel();
           showToast(`Imported! Now ${saved.missedIds.length} missed, ${saved.flaggedIds.length} flagged.`);
@@ -2235,11 +2587,34 @@
 
     document.getElementById('btn-start').addEventListener('click', () => startQuiz());
 
-    document.getElementById('btn-reset-saved').addEventListener('click', () => {
-      saved = { missedIds: [], flaggedIds: [], bestPct: null, darkMode: saved.darkMode, stats: {} };
+    const resetModal = document.getElementById('reset-modal');
+    function openResetModal() {
+      const attempts = Object.values(saved.stats || {}).reduce((acc, s) => acc + (Number(s.r) || 0) + (Number(s.w) || 0), 0);
+      const bestTxt = saved.bestPct === null ? 'none' : `${saved.bestPct}%`;
+      document.getElementById('reset-modal-desc').textContent =
+        `This will permanently clear ${saved.missedIds.length} missed, ${saved.flaggedIds.length} flagged, best score (${bestTxt}), and ${attempts} recorded attempt${attempts === 1 ? '' : 's'}. If Cloud Auto-Sync is enabled, this reset will also sync.`;
+      resetModal.classList.remove('hidden');
+      document.getElementById('btn-reset-cancel').focus();
+    }
+    function closeResetModal() {
+      resetModal.classList.add('hidden');
+    }
+    document.getElementById('btn-reset-saved').addEventListener('click', openResetModal);
+    document.getElementById('btn-reset-cancel').addEventListener('click', closeResetModal);
+    resetModal.addEventListener('click', (e) => {
+      if (e.target === resetModal) closeResetModal();
+    });
+    document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+      saved = { missedIds: [], flaggedIds: [], bestPct: null, darkMode: saved.darkMode, palette: saved.palette, stats: {} };
+      closeResetModal();
       persist();
       updateMatchLabel();
       showToast('Saved progress cleared.');
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !resetModal.classList.contains('hidden')) {
+        closeResetModal();
+      }
     });
 
     function jumpToQuestion() {
@@ -2591,8 +2966,11 @@
         }
         if (typeof remote.darkMode === 'boolean') {
           saved.darkMode = remote.darkMode;
-          applyTheme();
         }
+        if (PALETTES.includes(remote.palette)) {
+          saved.palette = remote.palette;
+        }
+        applyTheme();
         isApplyingRemote = true;
         persist();
         isApplyingRemote = false;
@@ -2636,6 +3014,7 @@
     updateSetupStats();
     updateMatchLabel();
     checkResumeBanner();
+    updateQuizNavState();
   </script>
 </body>
 </html>
