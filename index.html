@@ -2905,15 +2905,14 @@
         card.style.transform = '';
         card.style.opacity = '1';
         renderFlashCard();
+        // Unlock immediately on the new card so tapping right after a swipe flips with zero delay
+        _flashAnimating = false;
+        _flashJustSwiped = false;
         if (typeof card.animate === 'function') {
-          const anim = card.animate([
-            { transform: `translateX(${enterX}px)`, opacity: 0.4 },
+          card.animate([
+            { transform: `translateX(${enterX}px)`, opacity: 0.45 },
             { transform: 'translateX(0px)', opacity: 1 }
-          ], { duration: 180, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' });
-          anim.onfinish = () => { _flashAnimating = false; };
-          setTimeout(() => { _flashAnimating = false; }, 220);
-        } else {
-          _flashAnimating = false;
+          ], { duration: 165, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'none' });
         }
       };
 
@@ -2970,7 +2969,7 @@
         active = false;
         if (horizLocked && Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.2) {
           _flashJustSwiped = true;
-          setTimeout(() => { _flashJustSwiped = false; }, 280);
+          setTimeout(() => { _flashJustSwiped = false; }, 120);
           card.classList.remove('is-dragging');
           goFlashCardWithAnim(dx < 0 ? 'next' : 'prev');
         } else if (horizLocked) {
@@ -2983,6 +2982,7 @@
 
       card.addEventListener('pointerdown', (e) => {
         if (e.button !== undefined && e.button !== 0) return;
+        _flashJustSwiped = false;
         onStart(e.clientX, e.clientY);
       });
       window.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY), { passive: true });
