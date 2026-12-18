@@ -166,9 +166,10 @@
       font-size: calc(0.88rem * var(--q-scale)) !important;
     }
     .flash-card-inner {
-      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
       will-change: transform, opacity;
-      touch-action: pan-y;
+      touch-action: pan-y manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
     .flash-card-inner.is-dragging {
       transition: none !important;
@@ -1006,7 +1007,7 @@
       </div>
 
       <div id="flash-stage" class="space-y-4">
-        <div id="flash-card" role="button" tabindex="0" aria-label="Flip flashcard" class="flash-card-inner bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 rounded-2xl p-6 sm:p-8 shadow-sm min-h-[260px] flex flex-col justify-between cursor-pointer select-none">
+        <div id="flash-card" role="button" tabindex="0" aria-label="Flip flashcard" class="flash-card-inner bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-700 sm:hover:border-blue-400 sm:dark:hover:border-blue-500 rounded-2xl p-6 sm:p-8 shadow-sm min-h-[260px] flex flex-col justify-between cursor-pointer select-none">
           <div class="flex items-start justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5">
               <span id="flash-id-badge" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900">#1</span>
@@ -2972,7 +2973,7 @@
           setTimeout(() => { _flashJustSwiped = false; }, 280);
           card.classList.remove('is-dragging');
           goFlashCardWithAnim(dx < 0 ? 'next' : 'prev');
-        } else {
+        } else if (horizLocked) {
           card.classList.remove('is-dragging');
           card.style.transition = 'transform 0.16s ease-out, opacity 0.14s ease';
           card.style.transform = 'translateX(0px)';
@@ -3118,9 +3119,17 @@
       showToast('Flashcards shuffled.');
     });
     document.getElementById('flash-card').addEventListener('click', () => {
-      if (_flashJustSwiped || flashState.items.length === 0) return;
+      if (_flashJustSwiped || _flashAnimating || flashState.items.length === 0) return;
       flashState.flipped = !flashState.flipped;
       renderFlashCard();
+      const fc = document.getElementById('flash-card');
+      if (fc && typeof fc.animate === 'function') {
+        fc.animate([
+          { transform: 'scale(0.975)', opacity: 0.82 },
+          { transform: 'scale(1.012)', opacity: 1 },
+          { transform: 'scale(1)', opacity: 1 }
+        ], { duration: 190, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+      }
     });
     document.getElementById('btn-flash-flip').addEventListener('click', () => {
       if (flashState.items.length === 0) return;
