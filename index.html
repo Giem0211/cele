@@ -2902,7 +2902,7 @@
     });
 
     // ==================== SUPABASE CLOUD SYNC ====================
-    let cloudCfg = { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY, syncCode: '', autoSync: true };
+    let cloudCfg = { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY, syncCode: '', activeCode: '', autoSync: true };
     let cloudTimer = null;
     let isApplyingRemote = false;
     try {
@@ -2913,6 +2913,7 @@
           cloudCfg.url = parsed.url || DEFAULT_SUPABASE_URL;
           cloudCfg.key = parsed.key || DEFAULT_SUPABASE_ANON_KEY;
           cloudCfg.syncCode = parsed.syncCode || '';
+          cloudCfg.activeCode = parsed.activeCode || parsed.syncCode || '';
           cloudCfg.autoSync = typeof parsed.autoSync === 'boolean' ? parsed.autoSync : true;
         }
       }
@@ -2986,6 +2987,7 @@
 
     function scheduleAutoPush() {
       if (!cloudCfg.autoSync || !cloudCfg.url || !cloudCfg.key || !cloudCfg.syncCode) return;
+      if (cloudCfg.activeCode && cloudCfg.activeCode !== cloudCfg.syncCode) return;
       if (cloudCfg.key.startsWith('sb_secret_')) return;
       clearTimeout(cloudTimer);
       setCloudBadgeState('Saving...', 'blue');
@@ -3010,8 +3012,10 @@
           if (!silent) setCloudFeedback(`Save failed: ${error.message}`, true);
           return;
         }
+        cloudCfg.activeCode = cloudCfg.syncCode;
+        saveCloudCfg();
         setCloudBadgeState('Synced', 'emerald');
-        setCloudFeedback(`Saved! (${saved.missedIds.length} missed, ${saved.flaggedIds.length} flagged)`);
+        setCloudFeedback(`Saved "${cloudCfg.syncCode}"! (${saved.missedIds.length} missed, ${saved.flaggedIds.length} flagged)`);
         if (!silent) showToast('Progress saved to Supabase cloud.');
       } catch (err) {
         setCloudBadgeState('Offline', 'rose');
@@ -3020,63 +3024,93 @@
     }
 
     async function pullCloudProgress(silent = false) {
+      clearTimeout(cloudTimer);
+      const prevActive = cloudCfg.activeCode;
       const sb = getSupabaseClient();
       if (!sb) return;
-      if (!silent) setCloudFeedback('Loading from cloud...');
+      const targetCode = cloudCfg.syncCode;
+      const isSwitchingCode = Boolean(prevActive && prevActive !== targetCode);
+      if (!silent) setCloudFeedback(`Loading "${targetCode}"...`);
       try {
         const { data, error } = await sb
           .from('quiz_progress')
           .select('data')
-          .eq('sync_code', cloudCfg.syncCode)
+          .eq('sync_code', targetCode)
           .maybeSingle();
         if (error) {
           setCloudFeedback(`Load failed: ${error.message}`, true);
           return;
         }
         if (!data || !data.data) {
-          setCloudFeedback('No saved progress found for that Sync Code yet.', true);
+          if (isSwitchingCode) {
+            setCloudBadgeState('New code', 'blue');
+            setCloudFeedback(`No cloud save for "${targetCode}" yet. Tap Save to Cloud to save current progress under it, or Reset first to start fresh.`, true);
+          } else {
+            setCloudFeedback(`No saved progress found for "${targetCode}" yet.`, true);
+          }
           return;
         }
         const remote = data.data;
         const validIds = new Set(RAW_QUESTIONS.map(q => q.id));
-        const mergedMissed = new Set(saved.missedIds);
-        const mergedFlagged = new Set(saved.flaggedIds);
-        (remote.missedIds || []).forEach(id => {
-          if (typeof id === 'number' && validIds.has(id)) mergedMissed.add(id);
-        });
-        (remote.flaggedIds || []).forEach(id => {
-          if (typeof id === 'number' && validIds.has(id)) mergedFlagged.add(id);
-        });
-        saved.missedIds = Array.from(mergedMissed);
-        saved.flaggedIds = Array.from(mergedFlagged);
-        if (typeof remote.bestPct === 'number' && remote.bestPct >= 0 && remote.bestPct <= 100) {
-          saved.bestPct = saved.bestPct === null ? remote.bestPct : Math.max(saved.bestPct, remote.bestPct);
-        }
-        if (remote.stats && typeof remote.stats === 'object' && !Array.isArray(remote.stats)) {
-          if (!saved.stats || typeof saved.stats !== 'object') saved.stats = {};
-          Object.entries(remote.stats).forEach(([k, v]) => {
-            if (!validIds.has(Number(k)) || !v || typeof v !== 'object') return;
-            const cur = saved.stats[k] || { r: 0, w: 0 };
-            saved.stats[k] = {
-              r: Math.max(Number(cur.r) || 0, Number(v.r) || 0),
-              w: Math.max(Number(cur.w) || 0, Number(v.w) || 0),
-            };
+
+        if (isSwitchingCode || !prevActive) {
+          // Clean replace so different Sync Codes never overlap
+          saved.missedIds = (remote.missedIds || []).filter(id => typeof id === 'number' && validIds.has(id));
+          saved.flaggedIds = (remote.flaggedIds || []).filter(id => typeof id === 'number' && validIds.has(id));
+          saved.bestPct = (typeof remote.bestPct === 'number' && remote.bestPct >= 0 && remote.bestPct <= 100) ? remote.bestPct : null;
+          const freshStats = {};
+          if (remote.stats && typeof remote.stats === 'object' && !Array.isArray(remote.stats)) {
+            Object.entries(remote.stats).forEach(([k, v]) => {
+              if (!validIds.has(Number(k)) || !v || typeof v !== 'object') return;
+              freshStats[k] = { r: Number(v.r) || 0, w: Number(v.w) || 0 };
+            });
+          }
+          saved.stats = freshStats;
+        } else {
+          // Same Sync Code: merge offline changes safely
+          const mergedMissed = new Set(saved.missedIds);
+          const mergedFlagged = new Set(saved.flaggedIds);
+          (remote.missedIds || []).forEach(id => {
+            if (typeof id === 'number' && validIds.has(id)) mergedMissed.add(id);
           });
+          (remote.flaggedIds || []).forEach(id => {
+            if (typeof id === 'number' && validIds.has(id)) mergedFlagged.add(id);
+          });
+          saved.missedIds = Array.from(mergedMissed);
+          saved.flaggedIds = Array.from(mergedFlagged);
+          if (typeof remote.bestPct === 'number' && remote.bestPct >= 0 && remote.bestPct <= 100) {
+            saved.bestPct = saved.bestPct === null ? remote.bestPct : Math.max(saved.bestPct, remote.bestPct);
+          }
+          if (remote.stats && typeof remote.stats === 'object' && !Array.isArray(remote.stats)) {
+            if (!saved.stats || typeof saved.stats !== 'object') saved.stats = {};
+            Object.entries(remote.stats).forEach(([k, v]) => {
+              if (!validIds.has(Number(k)) || !v || typeof v !== 'object') return;
+              const cur = saved.stats[k] || { r: 0, w: 0 };
+              saved.stats[k] = {
+                r: Math.max(Number(cur.r) || 0, Number(v.r) || 0),
+                w: Math.max(Number(cur.w) || 0, Number(v.w) || 0),
+              };
+            });
+          }
         }
+
         if (typeof remote.darkMode === 'boolean') {
           saved.darkMode = remote.darkMode;
         }
         if (PALETTES.includes(remote.palette)) {
           saved.palette = remote.palette;
         }
+        cloudCfg.activeCode = targetCode;
+        saveCloudCfg();
         applyTheme();
         isApplyingRemote = true;
         persist();
         isApplyingRemote = false;
         updateMatchLabel();
         setCloudBadgeState('Synced', 'emerald');
-        setCloudFeedback(`Loaded & merged! (${saved.missedIds.length} missed, ${saved.flaggedIds.length} flagged)`);
-        if (!silent) showToast('Cloud progress synced!');
+        const verb = isSwitchingCode ? `Switched to "${targetCode}"` : `Synced "${targetCode}"`;
+        setCloudFeedback(`${verb}! (${saved.missedIds.length} missed, ${saved.flaggedIds.length} flagged)`);
+        if (!silent) showToast(`${verb}!`);
       } catch (err) {
         setCloudFeedback(`Network error: ${err?.message || 'Could not reach Supabase'}`, true);
       }
@@ -3084,6 +3118,9 @@
 
     document.getElementById('btn-toggle-cloud').addEventListener('click', () => {
       document.getElementById('cloud-sync-panel').classList.toggle('hidden');
+    });
+    document.getElementById('cloud-sync-code').addEventListener('input', () => {
+      clearTimeout(cloudTimer);
     });
     document.getElementById('btn-cloud-push').addEventListener('click', () => pushCloudProgress(false));
     document.getElementById('btn-cloud-pull').addEventListener('click', () => pullCloudProgress(false));
