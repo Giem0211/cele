@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ce-terms-v6';
+const CACHE_NAME = 'ce-terms-v8';
 const APP_SHELL = [
   './',
   './index.html',

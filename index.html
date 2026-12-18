@@ -729,18 +729,8 @@
             </div>
           </div>
 
-          <!-- Points per Correct -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Points per Correct Answer</label>
-            <div class="flex flex-wrap gap-1.5" id="points-pills">
-              <button type="button" data-pts="1" class="pts-btn px-3 py-1.5 rounded-lg border text-xs font-semibold border-slate-900 bg-slate-900 text-white dark:border-blue-500 dark:bg-blue-600">1 pt</button>
-              <button type="button" data-pts="2" class="pts-btn px-3 py-1.5 rounded-lg border text-xs font-semibold border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">2 pts</button>
-              <button type="button" data-pts="5" class="pts-btn px-3 py-1.5 rounded-lg border text-xs font-semibold border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">5 pts</button>
-            </div>
-          </div>
-
           <!-- Optional Exam Timer -->
-          <div class="sm:col-span-2">
+          <div>
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">Exam Timer (Optional)</label>
             <div class="flex flex-wrap gap-1.5" id="timer-pills">
               <button type="button" data-timer="0" class="timer-btn px-3 py-1.5 rounded-lg border text-xs font-semibold border-slate-900 bg-slate-900 text-white dark:border-blue-500 dark:bg-blue-600">Off</button>
@@ -1556,6 +1546,23 @@
         return true;
       });
       const pool = boardPool;
+      const scPool = RAW_QUESTIONS.filter(q => {
+        if (config.subject !== 'ALL' && q.subject !== config.subject) return false;
+        if (config.category !== 'ALL' && q.category !== config.category) return false;
+        return true;
+      });
+      const allCnt = scPool.length;
+      // Update Question Source option counts for the active Subject + Category
+      if (srcSel) {
+        const boardCnt = scPool.filter(q => (q.source || 'board') === 'board').length;
+        const revCnt = scPool.filter(q => q.source === 'review').length;
+        const oAll = srcSel.querySelector('option[value="ALL"]');
+        const oBoard = srcSel.querySelector('option[value="board"]');
+        const oRev = srcSel.querySelector('option[value="review"]');
+        if (oAll) oAll.textContent = `All Sources (${allCnt})`;
+        if (oBoard) oBoard.textContent = `Board Exams Only (${boardCnt})`;
+        if (oRev) oRev.textContent = `Review Center Only (${revCnt})`;
+      }
       if (srcSel) {
         sel.disabled = (config.source === 'review');
         sel.classList.toggle('opacity-50', config.source === 'review');
@@ -1567,7 +1574,7 @@
 
       const allOpt = document.createElement('option');
       allOpt.value = 'ALL';
-      allOpt.textContent = config.source === 'review' ? 'Disabled (Review Center Selected)' : `All Board Sessions (1994–2026) (${pool.length})`;
+      allOpt.textContent = config.source === 'review' ? 'Disabled (Review Center Selected)' : (config.source === 'ALL' ? `All Board Sessions + Review Center (${allCnt})` : `All Board Sessions (1994–2026) (${pool.length})`);
       sel.appendChild(allOpt);
 
       const seen = Array.from(new Set(pool.map(q => q.exam)))
@@ -1649,7 +1656,7 @@
         btn.disabled = true;
         btn.textContent = 'Start Quiz';
       } else {
-        lbl.textContent = `${matched.length} matching term${matched.length === 1 ? '' : 's'} • Starting with ${target} (${target * config.pointsPerQ} max pts)`;
+        lbl.textContent = `${matched.length} matching term${matched.length === 1 ? '' : 's'} • Starting with ${target}`;
         lbl.className = 'text-xs font-medium text-slate-600 dark:text-slate-400';
         btn.disabled = false;
         btn.textContent = `Start Quiz (${target})`;
@@ -2432,6 +2439,20 @@
         `<option value="${c.key}">${c.key === 'ALL' ? 'All Categories' : escapeHtml(c.label)}</option>`
       ).join('');
       catSel.value = visibleCats.some(c => c.key === flashState.category) ? flashState.category : 'ALL';
+      const fSrcSel = document.getElementById('flash-source-select');
+      if (fSrcSel) {
+        const fPool = RAW_QUESTIONS.filter(q => {
+          if (flashState.subject !== 'ALL' && q.subject !== flashState.subject) return false;
+          if (flashState.category !== 'ALL' && q.category !== flashState.category) return false;
+          return true;
+        });
+        const oAll = fSrcSel.querySelector('option[value="ALL"]');
+        const oBoard = fSrcSel.querySelector('option[value="board"]');
+        const oRev = fSrcSel.querySelector('option[value="review"]');
+        if (oAll) oAll.textContent = `All Sources (${fPool.length})`;
+        if (oBoard) oBoard.textContent = `Board Exams (${fPool.filter(q => (q.source || 'board') === 'board').length})`;
+        if (oRev) oRev.textContent = `Review Center (${fPool.filter(q => q.source === 'review').length})`;
+      }
     }
 
     function rebuildFlashDeck(shouldShuffle) {
@@ -2604,6 +2625,21 @@
       const term = bankState.search.trim().toLowerCase();
       const flaggedSet = new Set(saved.flaggedIds);
 
+      const bSrcSel = document.getElementById('bank-source');
+      if (bSrcSel) {
+        const bPool = RAW_QUESTIONS.filter(q => {
+          if (bankState.subject !== 'ALL' && q.subject !== bankState.subject) return false;
+          if (bankState.category === 'CORRECTED' && !q.corrected) return false;
+          if (bankState.category !== 'ALL' && bankState.category !== 'CORRECTED' && q.category !== bankState.category) return false;
+          return true;
+        });
+        const oAll = bSrcSel.querySelector('option[value="ALL"]');
+        const oBoard = bSrcSel.querySelector('option[value="board"]');
+        const oRev = bSrcSel.querySelector('option[value="review"]');
+        if (oAll) oAll.textContent = `All Sources (${bPool.length})`;
+        if (oBoard) oBoard.textContent = `Board Exams (${bPool.filter(q => (q.source || 'board') === 'board').length})`;
+        if (oRev) oRev.textContent = `Review Center (${bPool.filter(q => q.source === 'review').length})`;
+      }
       const filtered = RAW_QUESTIONS.filter(q => {
         if (!matchesSource(q, bankState.source)) return false;
         if (bankState.subject !== 'ALL' && q.subject !== bankState.subject) return false;
@@ -2982,19 +3018,6 @@
           b.className = active
             ? 'count-btn px-3 py-1.5 rounded-lg border text-xs font-semibold border-slate-900 bg-slate-900 text-white dark:border-blue-500 dark:bg-blue-600'
             : 'count-btn px-3 py-1.5 rounded-lg border text-xs font-semibold border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300';
-        });
-        updateMatchLabel();
-      });
-    });
-
-    document.querySelectorAll('.pts-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        config.pointsPerQ = Number(btn.dataset.pts);
-        document.querySelectorAll('.pts-btn').forEach(b => {
-          const active = Number(b.dataset.pts) === config.pointsPerQ;
-          b.className = active
-            ? 'pts-btn px-3 py-1.5 rounded-lg border text-xs font-semibold border-slate-900 bg-slate-900 text-white dark:border-blue-500 dark:bg-blue-600'
-            : 'pts-btn px-3 py-1.5 rounded-lg border text-xs font-semibold border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300';
         });
         updateMatchLabel();
       });
