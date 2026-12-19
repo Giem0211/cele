@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ce-terms-v50';
+const CACHE_NAME = 'ce-terms-v53';
 const ASSETS = [
   './',
   './index.html',
