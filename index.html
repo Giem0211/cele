@@ -451,6 +451,17 @@
       background-color: var(--acc-500) !important;
     }
 
+    /* Distinct indigo open-state color for Tools & Sync dropdown */
+    #tools-sync-dropdown[open] > summary {
+      background-color: #4f46e5 !important;
+      border-color: #6366f1 !important;
+      color: #ffffff !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    #tools-sync-dropdown[open] > summary:hover {
+      background-color: #6366f1 !important;
+    }
+
     /* Distinct semantic colors for Practice (Emerald) and Exam (Amber) */
     html.dark .mode-btn[data-mode="practice"].mode-active {
       border-color: #10b981 !important;
@@ -792,8 +803,8 @@
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-4 lg:p-6 space-y-2.5 lg:space-y-4">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-slate-100">1. <span class="hidden sm:inline">Choose </span>Subject &amp; Category</h2>
-          <details class="relative group shrink-0">
-            <summary class="list-none cursor-pointer select-none inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors whitespace-nowrap">
+          <details id="tools-sync-dropdown" class="relative group shrink-0">
+            <summary class="list-none cursor-pointer select-none inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-lg border border-indigo-200 dark:border-indigo-700/80 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors whitespace-nowrap">
               <span>Tools<span class="hidden sm:inline"> &amp; Sync</span></span>
               <span class="text-[11px] opacity-70 transition-transform group-open:rotate-180">▾</span>
             </summary>
@@ -3403,7 +3414,7 @@
         });
       });
       container.innerHTML = parts.join('');
-      const toolsMenu = document.querySelector('#view-setup details.group:not(#daily-goal-dropdown)');
+      const toolsMenu = document.getElementById('tools-sync-dropdown');
       if (toolsMenu) toolsMenu.open = false;
       setTimeout(() => { window.print(); }, 80);
     }
